@@ -1,27 +1,66 @@
 import { PrismaClient } from '@prisma/client'
+import bcrypt from 'bcryptjs'
 
 const prisma = new PrismaClient()
 
 async function main() {
+  const adminPasswordHash = await bcrypt.hash('admin123', 10)
+  const userPasswordHash = await bcrypt.hash('user123', 10)
+
   // Create an admin user
   const admin = await prisma.user.upsert({
     where: { email: 'admin@blog.com' },
-    update: {},
+    update: {
+      password: adminPasswordHash,
+    },
     create: {
       email: 'admin@blog.com',
       name: '현숙',
       role: 'ADMIN',
+      password: adminPasswordHash,
+    },
+  })
+
+  // Create x110505x@gmail.com admin user
+  const adminG = await prisma.user.upsert({
+    where: { email: 'x110505x@gmail.com' },
+    update: {
+      password: adminPasswordHash,
+      role: 'ADMIN',
+    },
+    create: {
+      email: 'x110505x@gmail.com',
+      name: '현숙(구글)',
+      role: 'ADMIN',
+      password: adminPasswordHash,
     },
   })
 
   // Create a regular user
   const user = await prisma.user.upsert({
     where: { email: 'user@example.com' },
-    update: {},
+    update: {
+      password: userPasswordHash,
+    },
     create: {
       email: 'user@example.com',
       name: '일반 챌린저',
       role: 'USER',
+      password: userPasswordHash,
+    },
+  })
+
+  // Create user@gmail.com regular user
+  const userG = await prisma.user.upsert({
+    where: { email: 'user@gmail.com' },
+    update: {
+      password: userPasswordHash,
+    },
+    create: {
+      email: 'user@gmail.com',
+      name: '구글 챌린저',
+      role: 'USER',
+      password: userPasswordHash,
     },
   })
 

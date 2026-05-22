@@ -78,8 +78,9 @@ export default function MorningSalonClient({ initialPosts }: { initialPosts: any
   }
 
   const handleDelete = async (id: string) => {
+    if (!user) return
     if (confirm('정말로 이 포스트를 삭제하시겠습니까? (관리자 전용)')) {
-      await deletePost(id)
+      await deletePost(id, user.id)
       router.refresh()
     }
   }

@@ -43,8 +43,9 @@ export default function YenuAlbumClient({ initialPosts }: { initialPosts: any[] 
   }
 
   const handleDelete = async (id: string) => {
+    if (!user) return
     if (confirm('이 사진 기록을 삭제하시겠습니까? (관리자 전용)')) {
-      await deletePost(id)
+      await deletePost(id, user.id)
       router.refresh()
     }
   }

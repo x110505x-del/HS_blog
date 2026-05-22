@@ -31,8 +31,9 @@ export default function PostDetailClient({ post }: { post: any }) {
   }
 
   const handleDelete = async () => {
+    if (!user) return
     if (confirm('이 사진 기록을 삭제하시겠습니까? (관리자 전용)')) {
-      await deletePost(post.id)
+      await deletePost(post.id, user.id)
       router.push('/yenu-album')
     }
   }

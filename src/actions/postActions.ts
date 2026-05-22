@@ -30,7 +30,21 @@ export async function updatePost(id: string, data: { title: string; content: str
   revalidatePath(`/yenu-album/${id}`)
 }
 
-export async function deletePost(id: string) {
+export async function deletePost(id: string, requesterId: string) {
+  let dbRequesterId = requesterId;
+  if (requesterId === 'mock-admin-id') {
+    const admin = await prisma.user.findUnique({ where: { email: 'admin@blog.com' } });
+    if (admin) dbRequesterId = admin.id;
+  }
+
+  const requester = await prisma.user.findUnique({
+    where: { id: dbRequesterId }
+  })
+
+  if (!requester || requester.role !== 'ADMIN') {
+    throw new Error('포스트 삭제 권한이 없습니다. 관리자만 삭제 가능합니다.')
+  }
+
   await prisma.post.delete({
     where: { id }
   })
